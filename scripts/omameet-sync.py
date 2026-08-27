@@ -184,7 +184,7 @@ VIDEO_PATTERNS = [
     ("zoom", "Zoom", r"https?://(?:[a-zA-Z0-9-]+\.)?zoom\.us/(?:j|my)/([a-zA-Z0-9-._]+)(?:\?[^\s\"'<>]*)?"),
     ("zoom", "Zoom", r"https?://(?:[a-zA-Z0-9-]+\.)?zoomgov\.com/(?:j|my)/([a-zA-Z0-9-._]+)(?:\?[^\s\"'<>]*)?"),
     # Microsoft Teams
-    ("teams", "Microsoft Teams", r"https?://teams\.microsoft\.com/l/meetup-join/[^\s\"'<>]+"),
+    ("teams", "Microsoft Teams", r"https?://teams\.microsoft\.com/(?:l/meetup-join|meet)/[^\s\"'<>]+"),
     ("teams", "Microsoft Teams", r"https?://teams\.live\.com/meet/[^\s\"'<>]+"),
     # Webex
     ("webex", "Cisco Webex", r"https?://(?:[a-zA-Z0-9-]+\.)?webex\.com/(?:meet|join|m)/([a-zA-Z0-9-._]+)(?:\?[^\s\"'<>]*)?"),
