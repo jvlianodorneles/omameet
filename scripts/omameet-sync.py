@@ -184,7 +184,7 @@ VIDEO_PATTERNS = [
     ("zoom", "Zoom", r"https?://(?:[a-zA-Z0-9-]+\.)?zoom\.us/(?:j|my)/([a-zA-Z0-9-._]+)(?:\?[^\s\"'<>]*)?"),
     ("zoom", "Zoom", r"https?://(?:[a-zA-Z0-9-]+\.)?zoomgov\.com/(?:j|my)/([a-zA-Z0-9-._]+)(?:\?[^\s\"'<>]*)?"),
     # Microsoft Teams
-    ("teams", "Microsoft Teams", r"https?://teams\.microsoft\.com/l/meetup-join/[^\s\"'<>]+"),
+    ("teams", "Microsoft Teams", r"https?://teams\.microsoft\.com/(?:l/meetup-join|meet)/[^\s\"'<>]+"),
     ("teams", "Microsoft Teams", r"https?://teams\.live\.com/meet/[^\s\"'<>]+"),
     # Webex
     ("webex", "Cisco Webex", r"https?://(?:[a-zA-Z0-9-]+\.)?webex\.com/(?:meet|join|m)/([a-zA-Z0-9-._]+)(?:\?[^\s\"'<>]*)?"),
@@ -434,8 +434,6 @@ def extract_meeting_info(location: str, description: str, url_field: str) -> Tup
         return None, None, None
 
     for prov_id, prov_name, pattern in VIDEO_PATTERNS:
-        if prov_id == "generic_link":
-            continue
         match = re.search(pattern, text_corpus, re.IGNORECASE)
         if match:
             url = match.group(0).rstrip(".,;)>]")
@@ -680,8 +678,10 @@ def parse_ics_content(ics_text: str, feed_meta: Dict[str, Any], window_start: da
                 raw_loc = unescape_ical_text(cur_props.get("LOCATION", ("", {}))[0])
                 location = sanitize_text(raw_loc, multiline=False, max_len=300)
 
-                raw_url_field = cur_props.get("URL", ("", {}))[0]
-                url_field = sanitize_text(raw_url_field, multiline=False, max_len=500)
+                raw_url_field = (cur_props.get("URL", ("", {}))[0]
+                                 or cur_props.get("X-MICROSOFT-SKYPETEAMSMEETINGURL", ("", {}))[0]
+                                 or cur_props.get("X-MICROSOFT-ONLINEMEETINGEXTERNALLINK", ("", {}))[0])
+                url_field = sanitize_text(unescape_ical_text(raw_url_field), multiline=False, max_len=500)
 
                 raw_status = cur_props.get("STATUS", ("CONFIRMED", {}))[0].upper()
                 status = sanitize_text(raw_status, multiline=False, max_len=32)
